@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>مطعم رأفت - نظام الحسابات اليومية</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مطعم رأفت" />
+  <meta name="theme-color" content="#f97316" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --text: #1c1c1e;
+      --muted: #6e6e73;
+      --border: #e5e5ea;
+      --orange: #f97316;
+      --orange-dark: #ea580c;
+      --blue: #2563eb;
+      --green: #059669;
+      --red: #dc2626;
+      --shadow: 0 4px 14px rgba(0,0,0,0.06);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+    .hidden { display: none !important; }
+
+    /* Login Screen */
+    .login-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(160deg, #111827, #1f2937);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .login-box {
+      width: 100%; max-width: 360px;
+      background: #1c1c1e; color: #fff;
+      border-radius: 24px; padding: 28px 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      text-align: center;
+    }
+    .login-logo {
+      width: 84px; height: 84px; border-radius: 20px;
+      margin: 0 auto 14px; background: var(--orange);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; overflow: hidden; object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.15);
+    }
+    .login-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .login-box h2 { margin: 0 0 6px; font-size: 22px; }
+    .login-box p.sub { margin: 0 0 20px; color: #9ca3af; font-size: 13px; }
+    .input-wrap { position: relative; margin-bottom: 12px; }
+    .login-box input {
+      width: 100%; padding: 13px 14px; border-radius: 12px;
+      border: 1px solid #374151; background: #2c2c2e; color: #fff;
+      font-size: 16px; outline: none;
+    }
+    .login-box input:focus { border-color: var(--orange); }
+    .toggle-pass {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: 0; color: #9ca3af; font-size: 18px; cursor: pointer;
+    }
+    .btn-login {
+      width: 100%; padding: 13px; border: 0; border-radius: 12px;
+      background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+      color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+      margin-top: 6px;
+    }
+    .login-err { color: #f87171; font-size: 13px; min-height: 20px; margin-top: 10px; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      padding: calc(env(safe-area-inset-top) + 14px) 16px 18px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 6px 18px rgba(249,115,22,0.28);
+    }
+    .header-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-btn {
+      position: relative; width: 48px; height: 48px; border-radius: 14px;
+      background: rgba(255,255,255,0.2); border: 1.5px solid rgba(255,255,255,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; overflow: hidden; cursor: pointer; flex-shrink: 0;
+    }
+    .logo-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .brand small { display: block; opacity: 0.9; font-size: 11px; }
+    .header-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.2); color: #fff; border: 0;
+      border-radius: 11px; padding: 8px 10px; font-size: 14px;
+      font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px;
+    }
+
+    /* Container */
+    .container { padding: 14px; max-width: 680px; margin: 0 auto; }
+
+    /* Cards */
+    .card {
+      background: var(--card); border-radius: var(--radius);
+      padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .welcome-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .welcome-card .date { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-card {
+      border-radius: var(--radius); padding: 14px; color: #fff;
+      box-shadow: var(--shadow);
+    }
+    .stat-card.blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .stat-card.green { background: linear-gradient(135deg, #059669, #047857); }
+    .stat-card .badge {
+      display: inline-block; background: rgba(255,255,255,0.2);
+      padding: 2px 8px; border-radius: 99px; font-size: 11px; margin-bottom: 8px;
+    }
+    .stat-card .label { font-size: 12px; opacity: 0.9; }
+    .stat-card .val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+    .total-card { display: flex; align-items: center; justify-content: space-between; }
+    .total-card .label { font-size: 13px; color: var(--muted); }
+    .total-card .val { font-size: 22px; font-weight: 800; color: var(--orange-dark); }
+
+    .section-title {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 14px 0 10px; font-size: 15px; font-weight: 800;
+    }
+    .quick-btn {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px; text-align: right;
+      cursor: pointer; box-shadow: var(--shadow);
+    }
+    .quick-btn strong { display: block; font-size: 14px; color: var(--text); }
+    .quick-btn small { color: var(--muted); font-size: 11px; }
+
+    /* Buttons */
+    .btn {
+      border: 0; border-radius: 10px; padding: 9px 12px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: #fee2e2; color: var(--red); }
+    .btn-gray { background: #f3f4f6; color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+    /* List Items */
+    .item-card {
+      background: var(--card); border-radius: 14px; padding: 13px;
+      margin-bottom: 10px; box-shadow: var(--shadow);
+      border-right: 4px solid var(--orange);
+    }
+    .item-card.worker { border-right-color: var(--blue); }
+    .item-card.merchant { border-right-color: var(--green); }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-name { font-size: 16px; font-weight: 800; }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .item-balance { font-size: 17px; font-weight: 800; text-align: left; }
+    .item-balance.blue { color: var(--blue); }
+    .item-balance.green { color: var(--green); }
+
+    /* Log */
+    .log-item {
+      border-bottom: 1px solid var(--border); padding: 10px 0;
+      display: flex; justify-content: space-between; gap: 10px; align-items: flex-start;
+    }
+    .log-item:last-child { border-bottom: 0; }
+    .log-title { font-size: 13px; font-weight: 700; }
+    .log-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .log-amount { font-size: 13px; font-weight: 800; white-space: nowrap; }
+
+    /* Form Controls */
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    .field input, .field select, .search-input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); font-size: 15px; background: #fff;
+    }
+    .search-input { margin-bottom: 10px; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(env(safe-area-inset-bottom) + 8px);
+    }
+    .nav-btn {
+      background: none; border: 0; color: var(--muted);
+      font-size: 11px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .nav-btn span.ico { font-size: 20px; }
+    .nav-btn.active { color: var(--orange-dark); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,0.45);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal {
+      width: 100%; max-width: 500px; background: #fff;
+      border-top-left-radius: 22px; border-top-right-radius: 22px;
+      padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; }
+    .empty { text-align: center; color: var(--muted); padding: 24px 10px; font-size: 13px; }
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      background: #1c1c1e; color: #fff; padding: 10px 16px;
+      border-radius: 99px; font-size: 13px; font-weight: 700;
+      z-index: 10000; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="login-overlay">
+    <form class="login-box" id="loginForm">
+      <div class="login-logo" id="loginLogoBox">🍽️</div>
+      <h2>مطعم رأفت</h2>
+      <p class="sub">تسجيل الدخول إلى نظام الحسابات</p>
+      <div class="input-wrap">
+        <input id="loginUser" type="text" placeholder="اسم المستخدم" autocomplete="username" required />
+      </div>
+      <div class="input-wrap">
+        <input id="loginPass" type="password" placeholder="كلمة المرور" autocomplete="current-password" required />
+        <button type="button" class="toggle-pass" id="togglePassBtn" aria-label="إظهار كلمة المرور">👁️</button>
+      </div>
+      <button type="submit" class="btn-login">دخول</button>
+      <div class="login-err" id="loginErr"></div>
+    </form>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="hidden">
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="logo-btn" id="logoBtn" title="تغيير اللوجو">
+            <span id="logoFallback">🍽️</span>
+            <img id="logoImg" class="hidden" alt="شعار المطعم" />
+          </div>
+          <input type="file" id="logoInput" accept="image/*" class="hidden" />
+          <div>
+            <h1>مطعم رأفت</h1>
+            <small>نظام الحسابات اليومية</small>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="installBtn" title="تثبيت">📲</button>
+          <button class="icon-btn" id="settingsBtn" title="الإعدادات">⚙️</button>
+          <button class="icon-btn" id="lockBtn" title="قفل التطبيق">🔒</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Home Tab -->
+      <section id="tab-home">
+        <div class="card welcome-card">
+          <div>
+            <strong>أهلاً بك يا معلم رأفت 👋</strong>
+            <div class="date" id="todayDate"></div>
+          </div>
+          <span style="font-size:26px;">📅</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="stat-card blue" onclick="switchTab('workers')">
+            <div class="badge" id="homeWorkersCount">0 عامل</div>
+            <div class="label">مستحق للعمال</div>
+            <div class="val" id="homeWorkersTotal">0 ج.م</div>
+          </div>
+          <div class="stat-card green" onclick="switchTab('merchants')">
+            <div class="badge" id="homeMerchantsCount">0 تاجر</div>
+            <div class="label">متبقي للتجار</div>
+            <div class="val" id="homeMerchantsTotal">0 ج.م</div>
+          </div>
+        </div>
+
+        <div class="card total-card">
+          <div>
+            <div class="label">إجمالي الالتزامات (عمال + تجار)</div>
+            <div class="val" id="homeGrandTotal">0 ج.م</div>
+          </div>
+          <span style="font-size:28px;">💼</span>
+        </div>
+
+        <div class="section-title"><span>إجراءات سريعة</span></div>
+        <div class="grid-2">
+          <button class="quick-btn" onclick="openAddWorker()">
+            <strong>➕ إضافة عامل</strong>
+            <small>حساب يومية جديد</small>
+          </button>
+          <button class="quick-btn" onclick="openAddMerchant()">
+            <strong>➕ إضافة تاجر</strong>
+            <small>مورد أو بضاعة</small>
+          </button>
+        </div>
+
+        <div class="section-title">
+          <span>آخر العمليات المسجلة</span>
+          <button class="btn btn-gray btn-sm" onclick="switchTab('log')">عرض الكل</button>
+        </div>
+        <div class="card" id="homeRecentLogs">
+          <div class="empty">لا توجد عمليات مسجلة بعد</div>
+        </div>
+      </section>
+
+      <!-- Workers Tab -->
+      <section id="tab-workers" class="hidden">
+        <div class="section-title">
+          <span>العمال (<span id="workersCountTitle">0</span>)</span>
+          <button class="btn btn-blue btn-sm" onclick="openAddWorker()">➕ عامل جديد</button>
+        </div>
+        <div id="workersList"></div>
+      </section>
+
+      <!-- Merchants Tab -->
+      <section id="tab-merchants" class="hidden">
+        <div class="section-title">
+          <span>التجار والموردين (<span id="merchantsCountTitle">0</span>)</span>
+          <button class="btn btn-green btn-sm" onclick="openAddMerchant()">➕ تاجر جديد</button>
+        </div>
+        <div id="merchantsList"></div>
+      </section>
+
+      <!-- Log Tab -->
+      <section id="tab-log" class="hidden">
+        <div class="section-title">
+          <span>سجل العمليات</span>
+          <button class="btn btn-primary btn-sm" onclick="copySummary()">📋 نسخ ملخص</button>
+        </div>
+        <input id="logSearch" class="search-input" type="search" placeholder="ابحث باسم عامل أو تاجر أو نوع عملية..." oninput="renderLogs()" />
+        <div class="btn-row" style="margin-bottom:10px; margin-top:0;">
+          <button class="btn btn-sm btn-primary" data-filter="all" onclick="setLogFilter('all', this)">الكل</button>
+          <button class="btn btn-sm btn-gray" data-filter="worker" onclick="setLogFilter('worker', this)">العمال</button>
+          <button class="btn btn-sm btn-gray" data-filter="merchant" onclick="setLogFilter('merchant', this)">التجار</button>
+        </div>
+        <div class="card" id="logsList"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+        <span class="ico">🏠</span><span>الرئيسية</span>
+      </button>
+      <button class="nav-btn" data-tab="workers" onclick="switchTab('workers')">
+        <span class="ico">👥</span><span>العمال</span>
+      </button>
+      <button class="nav-btn" data-tab="merchants" onclick="switchTab('merchants')">
+        <span class="ico">🚚</span><span>التجار</span>
+      </button>
+      <button class="nav-btn" data-tab="log" onclick="switchTab('log')">
+        <span class="ico">🕒</span><span>السجل</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE_KEY = "rafat_restaurant_data_v1";
+    const AUTH_KEY = "rafat_restaurant_auth_v1";
+
+    const defaultAuth = { user: "rafat", pass: "1234" };
+    const defaultData = { logo: "", workers: [], merchants: [], logs: [] };
+
+    let state = loadData();
+    let logFilter = "all";
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        const parsed = JSON.parse(raw);
+        return {
+          logo: parsed.logo || "",
+          workers: Array.isArray(parsed.workers) ? parsed.workers : [],
+          merchants: Array.isArray(parsed.merchants) ? parsed.merchants : [],
+          logs: Array.isArray(parsed.logs) ? parsed.logs : []
+        };
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadAuth() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (!raw) return { ...defaultAuth };
+        const parsed = JSON.parse(raw);
+        return { user: parsed.user || "rafat", pass: parsed.pass || "1234" };
+      } catch {
+        return { ...defaultAuth };
+      }
+    }
+
+    function nowText() {
+      return new Date().toLocaleString("ar-EG", {
+        year: "numeric", month: "short", day: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function fmt(n) {
+      return (Number(n) || 0).toLocaleString("ar-EG") + " ج.م";
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    function addLog(category, title, amount = "") {
+      state.logs.unshift({
+        id: Date.now() + Math.random(),
+        category,
+        title,
+        amount,
+        time: nowText()
+      });
+      if (state.logs.length > 500) state.logs.length = 500;
+      saveData();
+    }
+
+    function applyLogo() {
+      const loginBox = document.getElementById("loginLogoBox");
+      const img = document.getElementById("logoImg");
+      const fb = document.getElementById("logoFallback");
+      const iconLink = document.getElementById("appleTouchIcon");
+
+      if (state.logo) {
+        img.src = state.logo;
+        img.classList.remove("hidden");
+        fb.classList.add("hidden");
+        loginBox.innerHTML = `<img src="${state.logo}" alt="logo" />`;
+        iconLink.href = state.logo;
+      } else {
+        img.classList.add("hidden");
+        fb.classList.remove("hidden");
+        loginBox.textContent = "🍽️";
+      }
+    }
+
+    // Login
+    document.getElementById("togglePassBtn").addEventListener("click", () => {
+      const inp = document.getElementById("loginPass");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      const auth = loadAuth();
+      if (u === auth.user && p === auth.pass) {
+        sessionStorage.setItem("rafat_unlocked", "1");
+        document.getElementById("loginErr").textContent = "";
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        renderAll();
+      } else {
+        document.getElementById("loginErr").textContent = "اسم المستخدم أو كلمة المرور غير صحيحة";
+      }
+    });
+
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("rafat_unlocked");
+      document.getElementById("loginPass").value = "";
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    });
+
+    // Logo Upload
+    document.getElementById("logoBtn").addEventListener("click", () => {
+      document.getElementById("logoInput").click();
+    });
+    document.getElementById("logoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.logo = reader.result;
+        saveData();
+        applyLogo();
+        showToast("تم حفظ لوجو المطعم");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Navigation
+    function switchTab(tab) {
+      ["home", "workers", "merchants", "log"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      renderAll();
+    }
+
+    // Calculations
+    function workerNet(w) {
+      return Math.max(0, (Number(w.days) * Number(w.dailyRate)) - Number(w.deductions));
+    }
+
+    function renderAll() {
+      document.getElementById("todayDate").textContent = new Date().toLocaleDateString("ar-EG", {
+        weekday: "long", year: "numeric", month: "long", day: "numeric"
+      });
+
+      const workersTotal = state.workers.reduce((s, w) => s + workerNet(w), 0);
+      const merchantsTotal = state.merchants.reduce((s, m) => s + Math.max(0, Number(m.balance)), 0);
+
+      document.getElementById("homeWorkersCount").textContent = `${state.workers.length} عامل`;
+      document.getElementById("homeWorkersTotal").textContent = fmt(workersTotal);
+      document.getElementById("homeMerchantsCount").textContent = `${state.merchants.length} تاجر`;
+      document.getElementById("homeMerchantsTotal").textContent = fmt(merchantsTotal);
+      document.getElementById("homeGrandTotal").textContent = fmt(workersTotal + merchantsTotal);
+
+      renderHomeLogs();
+      renderWorkers();
+      renderMerchants();
+      renderLogs();
+    }
+
+    function renderHomeLogs() {
+      const box = document.getElementById("homeRecentLogs");
+      const list = state.logs.slice(0, 5);
+      if (!list.length) {
+        box.innerHTML = `<div class="empty">لا توجد عمليات مسجلة بعد</div>`;
+        return;
+      }
+      box.innerHTML = list.map(logHTML).join("");
+    }
+
+    function renderWorkers() {
+      document.getElementById("workersCountTitle").textContent = state.workers.length;
+      const box = document.getElementById("workersList");
+      if (!state.workers.length) {
+        box.innerHTML = `<div class="card empty">لا يوجد عمال حالياً. اضغط "عامل جديد" للإضافة.</div>`;
+        return;
+      }
+      box.innerHTML = state.workers.map(w => `
+        <div class="item-card worker">
+          <div class="item-head">
+            <div>
+              <div class="item-name">${esc(w.name)}</div>
+              <div class="item-meta">اليومية: ${fmt(w.dailyRate)} | الأيام: <b>${w.days}</b> | خصومات/سلف: ${fmt(w.deductions)}</div>
+            </div>
+            <div class="item-balance blue">${fmt(workerNet(w))}</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-blue btn-sm" onclick="addWorkerDay('${w.id}')">+ يوم</button>
+            <button class="btn btn-gray btn-sm" onclick="openWorkerDeduction('${w.id}')">خصم / سلفة</button>
+            <button class="btn btn-green btn-sm" onclick="settleWorker('${w.id}')">صرف وتصفية</button>
+            <button class="btn btn-red btn-sm" onclick="deleteWorker('${w.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderMerchants() {
+      document.getElementById("merchantsCountTitle").textContent = state.merchants.length;
+      const box = document.getElementById("merchantsList");
+      if (!state.merchants.length) {
+        box.innerHTML = `<div class="card empty">لا يوجد تجار حالياً. اضغط "تاجر جديد" للإضافة.</div>`;
+        return;
+      }
+      box.innerHTML = state.merchants.map(m => `
+        <div class="item-card merchant">
+          <div class="item-head">
+            <div>
+              <div class="item-name">${esc(m.name)}</div>
+              <div class="item-meta">${esc(m.notes || "مورد")}</div>
+            </div>
+            <div class="item-balance green">${fmt(m.balance)}</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green btn-sm" onclick="openMerchantPay('${m.id}')">دفع فلوس</button>
+            <button class="btn btn-primary btn-sm" onclick="openMerchantInvoice('${m.id}')">+ فاتورة بضاعة</button>
+            <button class="btn btn-red btn-sm" onclick="deleteMerchant('${m.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function logHTML(l) {
+      return `
+        <div class="log-item">
+          <div>
+            <div class="log-title">${esc(l.title)}</div>
+            <div class="log-time">${esc(l.time)}</div>
+          </div>
+          <div class="log-amount">${esc(l.amount)}</div>
+        </div>
+      `;
+    }
+
+    function setLogFilter(f, btn) {
+      logFilter = f;
+      btn.parentElement.querySelectorAll("button").forEach(b => {
+        b.classList.remove("btn-primary");
+        b.classList.add("btn-gray");
+      });
+      btn.classList.remove("btn-gray");
+      btn.classList.add("btn-primary");
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const q = (document.getElementById("logSearch").value || "").trim().toLowerCase();
+      const box = document.getElementById("logsList");
+      const filtered = state.logs.filter(l => {
+        if (logFilter !== "all" && l.category !== logFilter) return false;
+        if (q && !(l.title.toLowerCase().includes(q) || String(l.amount).toLowerCase().includes(q))) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty">لا توجد عمليات مطابقة</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(logHTML).join("");
+    }
+
+    // Modal Helpers
+    function openModal(html) {
+      document.getElementById("modalContent").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.remove("hidden");
+    }
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.add("hidden");
+    }
+
+    // Worker Actions
+    function openAddWorker() {
+      openModal(`
+        <h3>إضافة عامل جديد</h3>
+        <div class="field"><label>اسم العامل</label><input id="wName" placeholder="مثال: أحمد" /></div>
+        <div class="field"><label>أجر اليومية (ج.م)</label><input id="wRate" type="number" inputmode="decimal" placeholder="150" /></div>
+        <div class="btn-row">
+          <button class="btn btn-blue" onclick="saveNewWorker()">حفظ</button>
+          <button class="btn btn-gray" onclick="closeModal()">إلغاء</button>
+        </div>
+      `);
+    }
+    function saveNewWorker() {
+      const name = document.getElementById("wName").value.trim();
+      const rate = Number(document.getElementById("wRate").value);
+      if (!name || rate <= 0) return showToast("أدخل الاسم وأجر يومية صحيح");
+      state.workers.push({ id: String(Date.now()), name, dailyRate: rate, days: 0, deductions: 0 });
+      addLog("worker", `إضافة عامل جديد: ${name}`, fmt(rate));
+      closeModal(); renderAll(); showToast("تم إضافة العامل");
+    }
+    function addWorkerDay(id) {
+      const w = state.workers.find(x => x.id === id);
+      if (!w) return;
+      w.days += 1;
+      addLog("worker", `تسجيل يوم عمل للعامل: ${w.name}`, `+${fmt(w.dailyRate)}`);
+      renderAll(); showToast(`تم تسجيل يوم لـ ${w.name}`);
+    }
+    function openWorkerDeduction(id) {
+      const w = state.workers.find(x => x.id === id);
+      if (!w) return;
+      openModal(`
+        <h3>خصم / سلفة — ${esc(w.name)}</h3>
+        <div class="field"><label>المبلغ (ج.م)</label><input id="dAmt" type="number" inputmode="decimal" placeholder="50" /></div>
+        <div class="field"><label>السبب (اختياري)</label><input id="dNote" placeholder="سلفة / غياب / خصم" /></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveWorkerDeduction('${id}')">تسجيل الخصم</button>
+          <button class="btn btn-gray" onclick="closeModal()">إلغاء</button>
+        </div>
+      `);
+    }
+    function saveWorkerDeduction(id) {
+      const w = state.workers.find(x => x.id === id);
+      const amt = Number(document.getElementById("dAmt").value);
+      const note = document.getElementById("dNote").value.trim();
+      if (!w || amt <= 0) return showToast("أدخل مبلغاً صحيحاً");
+      w.deductions += amt;
+      addLog("worker", `خصم/سلفة من ${w.name}${note ? " (" + note + ")" : ""}`, `-${fmt(amt)}`);
+      closeModal(); renderAll(); showToast("تم تسجيل الخصم");
+    }
+    function settleWorker(id) {
+      const w = state.workers.find(x => x.id === id);
+      if (!w) return;
+      const net = workerNet(w);
+      if (!confirm(`صرف وتصفية حساب ${w.name} بمبلغ ${fmt(net)}؟`)) return;
+      addLog("worker", `صرف وتصفية مرتب: ${w.name} (${w.days} يوم)`, fmt(net));
+      w.days = 0; w.deductions = 0;
+      saveData(); renderAll(); showToast("تمت التصفية");
+    }
+    function deleteWorker(id) {
+      const w = state.workers.find(x => x.id === id);
+      if (!w || !confirm(`حذف العامل ${w.name}؟`)) return;
+      state.workers = state.workers.filter(x => x.id !== id);
+      addLog("worker", `حذف العامل: ${w.name}`);
+      renderAll(); showToast("تم حذف العامل");
+    }
+
+    // Merchant Actions
+    function openAddMerchant() {
+      openModal(`
+        <h3>إضافة تاجر جديد</h3>
+        <div class="field"><label>اسم التاجر / المورد</label><input id="mName" placeholder="مثال: محل أبو علي" /></div>
+        <div class="field"><label>الرصيد المبدئي المستحق له (ج.م)</label><input id="mBal" type="number" inputmode="decimal" value="0" /></div>
+        <div class="field"><label>ملاحظات (اختياري)</label><input id="mNotes" placeholder="خضار / لحوم / زيوت" /></div>
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="saveNewMerchant()">حفظ</button>
+          <button class="btn btn-gray" onclick="closeModal()">إلغاء</button>
+        </div>
+      `);
+    }
+    function saveNewMerchant() {
+      const name = document.getElementById("mName").value.trim();
+      const bal = Math.max(0, Number(document.getElementById("mBal").value) || 0);
+      const notes = document.getElementById("mNotes").value.trim();
+      if (!name) return showToast("أدخل اسم التاجر");
+      state.merchants.push({ id: String(Date.now()), name, balance: bal, notes });
+      addLog("merchant", `إضافة تاجر جديد: ${name}`, fmt(bal));
+      closeModal(); renderAll(); showToast("تم إضافة التاجر");
+    }
+    function openMerchantInvoice(id) {
+      const m = state.merchants.find(x => x.id === id);
+      if (!m) return;
+      openModal(`
+        <h3>فاتورة بضاعة — ${esc(m.name)}</h3>
+        <div class="field"><label>قيمة الفاتورة (ج.م)</label><input id="invAmt" type="number" inputmode="decimal" placeholder="500" /></div>
+        <div class="field"><label>تفاصيل (اختياري)</label><input id="invNote" placeholder="نوع البضاعة" /></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveMerchantInvoice('${id}')">إضافة للرصيد</button>
+          <button class="btn btn-gray" onclick="closeModal()">إلغاء</button>
+        </div>
+      `);
+    }
+    function saveMerchantInvoice(id) {
+      const m = state.merchants.find(x => x.id === id);
+      const amt = Number(document.getElementById("invAmt").value);
+      const note = document.getElementById("invNote").value.trim();
+      if (!m || amt <= 0) return showToast("أدخل مبلغاً صحيحاً");
+      m.balance = Number(m.balance) + amt;
+      addLog("merchant", `فاتورة بضاعة من ${m.name}${note ? " (" + note + ")" : ""}`, `+${fmt(amt)}`);
+      closeModal(); renderAll(); showToast("تم تسجيل الفاتورة");
+    }
+    function openMerchantPay(id) {
+      const m = state.merchants.find(x => x.id === id);
+      if (!m) return;
+      openModal(`
+        <h3>دفع فلوس — ${esc(m.name)}</h3>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">المتبقي حالياً: <b>${fmt(m.balance)}</b></p>
+        <div class="field"><label>المبلغ المدفوع (ج.م)</label><input id="payAmt" type="number" inputmode="decimal" placeholder="200" /></div>
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="saveMerchantPay('${id}')">تأكيد الدفع</button>
+          <button class="btn btn-gray" onclick="closeModal()">إلغاء</button>
+        </div>
+      `);
+    }
+    function saveMerchantPay(id) {
+      const m = state.merchants.find(x => x.id === id);
+      const amt = Number(document.getElementById("payAmt").value);
+      if (!m || amt <= 0) return showToast("أدخل مبلغاً صحيحاً");
+      m.balance = Math.max(0, Number(m.balance) - amt);
+      addLog("merchant", `دفعة مالية للتاجر: ${m.name} (المتبقي: ${fmt(m.balance)})`, `-${fmt(amt)}`);
+      closeModal(); renderAll(); showToast("تم خصم الدفعة تلقائياً");
+    }
+    function deleteMerchant(id) {
+      const m = state.merchants.find(x => x.id === id);
+      if (!m || !confirm(`حذف التاجر ${m.name}؟`)) return;
+      state.merchants = state.merchants.filter(x => x.id !== id);
+      addLog("merchant", `حذف التاجر: ${m.name}`);
+      renderAll(); showToast("تم حذف التاجر");
+    }
+
+    // Settings & Backup
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      const auth = loadAuth();
+      openModal(`
+        <h3>الإعدادات والأمان</h3>
+        <div class="field"><label>اسم المستخدم الجديد</label><input id="newUser" value="${esc(auth.user)}" /></div>
+        <div class="field"><label>كلمة المرور الجديدة</label><input id="newPass" type="text" value="${esc(auth.pass)}" /></div>
+        <button class="btn btn-primary" style="width:100%; margin-bottom:14px;" onclick="saveAuthSettings()">حفظ بيانات الدخول</button>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;" />
+        <h3 style="font-size:15px;">النسخ الاحتياطي للبيانات</h3>
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="exportBackup()">⬇️ تصدير نسخة (JSON)</button>
+          <button class="btn btn-blue" onclick="document.getElementById('importFile').click()">⬆️ استعادة نسخة</button>
+          <input type="file" id="importFile" accept=".json,application/json" class="hidden" onchange="importBackup(event)" />
+        </div>
+        <div class="btn-row" style="margin-top:14px;">
+          <button class="btn btn-gray" style="width:100%;" onclick="closeModal()">إغلاق</button>
+        </div>
+      `);
+    });
+
+    function saveAuthSettings() {
+      const user = document.getElementById("newUser").value.trim();
+      const pass = document.getElementById("newPass").value;
+      if (!user || !pass) return showToast("أدخل اسم مستخدم وكلمة مرور");
+      localStorage.setItem(AUTH_KEY, JSON.stringify({ user, pass }));
+      showToast("تم تحديث بيانات الدخول");
+      closeModal();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rafat-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تصدير النسخة الاحتياطية");
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = {
+            logo: parsed.logo || "",
+            workers: Array.isArray(parsed.workers) ? parsed.workers : [],
+            merchants: Array.isArray(parsed.merchants) ? parsed.merchants : [],
+            logs: Array.isArray(parsed.logs) ? parsed.logs : []
+          };
+          saveData();
+          applyLogo();
+          renderAll();
+          closeModal();
+          showToast("تمت استعادة البيانات بنجاح");
+        } catch {
+          showToast("ملف النسخة الاحتياطية غير صالح");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Install Info
+    document.getElementById("installBtn").addEventListener("click", () => {
+      openModal(`
+        <h3>تثبيت التطبيق على الآيفون</h3>
+        <ol style="line-height:1.9; font-size:14px; padding-right:18px;">
+          <li>افتح هذا الرابط من متصفح <b>Safari</b>.</li>
+          <li>اضغط على زر <b>المشاركة (Share)</b>.</li>
+          <li>اختر <b>Add to Home Screen</b> (إضافة إلى الشاشة الرئيسية).</li>
+          <li>تأكد من تفعيل <b>Open as Web App</b> ثم اضغط <b>Add</b>.</li>
+        </ol>
+        <button class="btn btn-primary" style="width:100%;" onclick="closeModal()">تمام</button>
+      `);
+    });
+
+    // Copy Summary
+    function copySummary() {
+      const wTotal = state.workers.reduce((s, w) => s + workerNet(w), 0);
+      const mTotal = state.merchants.reduce((s, m) => s + Math.max(0, Number(m.balance)), 0);
+      let txt = `ملخص حسابات مطعم رأفت (${nowText()})\n`;
+      txt += `إجمالي العمال: ${fmt(wTotal)}\n`;
+      txt += `إجمالي التجار: ${fmt(mTotal)}\n`;
+      txt += `الإجمالي الكلي: ${fmt(wTotal + mTotal)}\n\n`;
+      txt += `العمال:\n` + (state.workers.map(w => `- ${w.name}: ${w.days} يوم، خصم ${fmt(w.deductions)}، صافي ${fmt(workerNet(w))}`).join("\n") || "لا يوجد");
+      txt += `\n\nالتجار:\n` + (state.merchants.map(m => `- ${m.name}: متبقي ${fmt(m.balance)}`).join("\n") || "لا يوجد");
+      navigator.clipboard.writeText(txt).then(() => showToast("تم نسخ الملخص")).catch(() => showToast("تعذر النسخ"));
+    }
+
+    // Init
+    applyLogo();
+    if (sessionStorage.getItem("rafat_unlocked") === "1") {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("app").classList.remove("hidden");
+      renderAll();
+    }
+  </script>
+</body>
+</html>
